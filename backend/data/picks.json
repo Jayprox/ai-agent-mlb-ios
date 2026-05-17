@@ -1,0 +1,42 @@
+{
+  "picks": [
+    {
+      "id": "1776539285449_caygq",
+      "timestamp": "2026-04-18T19:08:05.449Z",
+      "date": "Apr 18",
+      "game": "TEX @ SEA",
+      "gamePk": 823151,
+      "label": "NRFI · TEX @ SEA",
+      "lean": "NRFI",
+      "confidence": 50,
+      "propType": "NRFI",
+      "homeTeam": "SEA",
+      "awayTeam": "TEX",
+      "pitcherId": 669923,
+      "pitcherName": "George Kirby",
+      "playerId": null,
+      "playerName": null,
+      "result": null,
+      "userId": "user2"
+    },
+    {
+      "id": "1777785861369_ylfn0",
+      "timestamp": "2026-05-03T05:24:21.369Z",
+      "date": "May 2",
+      "game": "BAL @ NYY",
+      "gamePk": 823554,
+      "label": "BAL F5 ML",
+      "lean": "AWAY",
+      "confidence": 39,
+      "propType": "LAB_F5ML",
+      "homeTeam": "NYY",
+      "awayTeam": "BAL",
+      "pitcherId": 677960,
+      "pitcherName": "Ryan Weathers",
+      "playerId": null,
+      "playerName": null,
+      "result": null,
+      "userId": "user10"
+    }
+  ]
+}

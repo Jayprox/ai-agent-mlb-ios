@@ -1,0 +1,20 @@
+# Local env (example is committed at repo root policy)
+.env
+.env.local
+.env.*.local
+
+# Expo
+.expo/
+dist/
+web-build/
+.metro-health-check*
+
+# Native prebuild outputs (if you run expo prebuild)
+android/
+ios/
+
+# Dependencies (also covered by root node_modules/)
+node_modules/
+
+# OS
+.DS_Store
