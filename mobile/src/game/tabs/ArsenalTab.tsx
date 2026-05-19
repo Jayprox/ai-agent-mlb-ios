@@ -5,6 +5,7 @@ import {
   ScrollView,
   StyleSheet,
   Text,
+  TouchableOpacity,
   View,
 } from 'react-native';
 import { Card, LeanBadge } from '../../components/shared';
@@ -201,6 +202,34 @@ export function ArsenalTab({ game, lineups }: Props) {
     return selectedBatter?.vsPitches;
   }, [liveSplits, selectedBatter?.vsPitches]);
 
+  // No pitcher assigned for this side yet
+  if (!arsPitcher?.id) {
+    return (
+      <View>
+        <View style={styles.toggle}>
+          {(['away', 'home'] as const).map((s) => (
+            <Pressable
+              key={s}
+              style={[styles.toggleBtn, side === s && styles.toggleActive]}
+              onPress={() => { setSide(s); setBatterIdx(0); }}
+            >
+              <Text style={[styles.toggleText, side === s && styles.toggleTextActive]}>
+                {s === 'home' ? game.home.abbr : game.away.abbr} SP
+              </Text>
+            </Pressable>
+          ))}
+        </View>
+        <Card style={styles.emptyCard}>
+          <Text style={styles.emptyTitle}>No pitcher assigned</Text>
+          <Text style={styles.emptyBody}>
+            Probable pitcher for {facingAbbr === game.away.abbr ? game.home.abbr : game.away.abbr} hasn't been posted yet.
+            Check back closer to game time.
+          </Text>
+        </Card>
+      </View>
+    );
+  }
+
   return (
     <View>
       <View style={styles.toggle}>
@@ -310,8 +339,15 @@ export function ArsenalTab({ game, lineups }: Props) {
       {arsenalQuery.isError ? (
         <Card>
           <Text style={styles.errorText}>
-            Baseball Savant unavailable for this pitcher. Check backend logs.
+            Couldn't load pitch data from Baseball Savant. This can happen when
+            Savant is slow or the pitcher has limited data this season.
           </Text>
+          <TouchableOpacity
+            style={styles.retryBtn}
+            onPress={() => void arsenalQuery.refetch()}
+          >
+            <Text style={styles.retryText}>Try again</Text>
+          </TouchableOpacity>
         </Card>
       ) : null}
 
@@ -443,6 +479,30 @@ const styles = StyleSheet.create({
     lineHeight: 17,
   },
   errorText: { fontSize: 11, color: colors.accentRed, lineHeight: 17 },
+  retryBtn: {
+    marginTop: 12,
+    alignSelf: 'flex-start',
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 8,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  retryText: { fontSize: 12, fontWeight: '700', color: colors.textSecondary },
+  emptyCard: { alignItems: 'center', paddingVertical: 28 },
+  emptyTitle: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: colors.textPrimary,
+    marginBottom: 8,
+  },
+  emptyBody: {
+    fontSize: 12,
+    color: colors.textSecondary,
+    textAlign: 'center',
+    lineHeight: 18,
+  },
   pitchHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',

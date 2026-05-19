@@ -36,6 +36,6 @@ export function usePitcherArsenal(pitcherId: string | number | undefined | null)
       }),
     enabled: pitcherId != null && pitcherId !== '',
     staleTime: 6 * 60 * 60_000,
-    retry: 1,
+    retry: 0, // backend already retries Savant internally (current → prev season); no value in a mobile-level retry
   });
 }

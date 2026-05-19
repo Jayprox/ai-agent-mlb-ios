@@ -34,6 +34,8 @@ ai-agent-mlb-ios/
 ├── mobile/                    # Expo React Native app ← this handoff
 ├── prop-scout-mobile-handoff.md
 ├── prop-scout-mobile-handoff.docx
+├── prop-scout-savant-fix-handoff.md   # Savant CSV fix (arsenal + splits routes)
+├── prop-scout-handoff.md              # Web app session log
 └── PROP_SCOUT_API.md
 ```
 
@@ -59,10 +61,15 @@ ai-agent-mlb-ios/
 
 ```bash
 # mobile/.env (copy from .env.example — never commit)
-EXPO_PUBLIC_API_BASE=http://<LAN-IP>:3001   # physical device: not localhost
+
+# Production (device testing without local backend):
+EXPO_PUBLIC_API_BASE=https://ai-agent-mlb-production.up.railway.app
+
+# Local dev (physical device — use your machine's LAN IP, not localhost):
+EXPO_PUBLIC_API_BASE=http://192.168.x.x:3001
 ```
 
-Production: Railway URL. CORS is open on the backend (intentional).
+CORS is open on the backend (intentional). The web handoff and Postgres cron layer are documented in `prop-scout-handoff.md` and `handoff-postgres-data-layer.md`.
 
 ### Auth flow (implemented)
 
@@ -90,6 +97,17 @@ Production: Railway URL. CORS is open on the backend (intentional).
 
 Login: `LoginScreen` on root stack.
 
+### 3.1 Baseball Savant (Arsenal + splits)
+
+Mobile Arsenal and batter matchup chips depend on backend routes fixed in **`prop-scout-savant-fix-handoff.md`**:
+
+- CSV-only (no broken JSON `arsenal-scores` endpoint)
+- `player_id` query param on Statcast CSV export
+- UTF-8 BOM stripped from CSV headers
+- **Prior-season fallback** when current season has no rows (early season)
+
+`usePitcherArsenal` uses `retry: 0` — the backend already tries current year then previous year; a second TanStack retry rarely helps. The Arsenal tab exposes a **Try again** button on failure instead.
+
 ---
 
 ## 5. Screen implementation status
@@ -112,7 +130,7 @@ Login: `LoginScreen` on root stack.
 - **Intel:** weather (defaults until batch), park factors, umpire, NRFI, multi-book odds
 - **Lineup:** away/home toggle, batter rows, confirmed/roster badges
 - **Props:** DK-focused prop lines (pitcher + batter groups)
-- **Arsenal:** Savant pitch mix + batter splits matchup (`/api/arsenal`, `/api/splits`)
+- **Arsenal:** Savant pitch mix + batter splits matchup (`/api/arsenal`, `/api/splits`); empty state when SP TBD; Savant error + manual retry (see §3.1)
 
 ### Phase 4 — Model, Predict, Chat ✅
 
@@ -187,7 +205,8 @@ See original handoff §7. Implemented in `mobile/src/theme/tokens.ts`:
 | Issue | Mitigation |
 |-------|------------|
 | Device can’t reach `localhost:3001` | Use LAN IP or `npm run start:tunnel` |
-| Savant 502 on arsenal/splits | Backend must reach Baseball Savant; retry later |
+| Savant 502 on arsenal/splits | Ensure deployed backend includes savant fix (`prop-scout-savant-fix-handoff.md`); tap **Try again** on Arsenal tab; early-season SPs may use prior-year data |
+| No probable pitcher on Arsenal | Empty state shown until MLB posts SP — not a Savant error |
 | Chat 403 | User must be on `AI_PICKS_ALLOWLIST` |
 | Heavy first Board load | Many parallel `/api/*` calls; expected |
 | `sim.js` flaky tests | Web CI only; not run in mobile |
@@ -199,7 +218,9 @@ See original handoff §7. Implemented in `mobile/src/theme/tokens.ts`:
 | Resource | Location |
 |----------|----------|
 | API reference | `PROP_SCOUT_API.md` |
-| Web app | `prop-scout-v7.jsx`, `src/` |
+| Web app + session log | `prop-scout-v7.jsx`, `prop-scout-handoff.md` |
+| Savant fix (arsenal/splits) | `prop-scout-savant-fix-handoff.md` |
+| Production API | `https://ai-agent-mlb-production.up.railway.app` |
 | Backend | `backend/server.js`, `backend/routes/` |
 | Scoring | `src/scoring/`, `src/board/index.js` |
 | Park factors | `src/constants.js` |
@@ -215,3 +236,5 @@ See original handoff §7. Implemented in `mobile/src/theme/tokens.ts`:
 | May 2026 | Slate, Game (Overview, Intel, Lineup, Props) |
 | May 2026 | Model (Daily Card + K picks), Predict (edge plays), Chat |
 | May 2026 | Game Arsenal tab (Savant + batter splits) |
+| May 2026 | Arsenal UX: no-SP empty state, Savant error copy + Try again; `usePitcherArsenal` retry disabled |
+| May 2026 | Handoff sync: production Railway URL, Savant fix cross-ref, related doc index |
